@@ -67,6 +67,7 @@ export default function Admin() {
   const [servicioProfesionales, setServicioProfesionales] = useState({});
   const [disponibilidad, setDisponibilidad] = useState([]);
   const [bloqueos, setBloqueos] = useState([]);
+  const [closedDays, setClosedDays] = useState([]);
   const [serviceForm, setServiceForm] = useState(emptyServiceForm);
   const [professionalForm, setProfessionalForm] = useState(emptyProfessionalForm);
   const [profileForm, setProfileForm] = useState(emptyProfileForm);
@@ -100,6 +101,7 @@ export default function Admin() {
     setProfileForm(emptyProfileForm);
     setDisponibilidad([]);
     setBloqueos([]);
+    setClosedDays([]);
     setMessage("");
     setError("");
   }, []);
@@ -160,6 +162,40 @@ export default function Admin() {
       .then(setBloqueos)
       .catch(handleAdminRequestError);
   }, [availabilityForm.idProfesional, handleAdminRequestError, isLoggedIn]);
+
+  const refreshClosedDays = useCallback(async () => {
+    if (!isLoggedIn || profesionales.length === 0) return;
+
+    try {
+      const itemsByProfessional = await Promise.all(
+        profesionales.map(async (professional) => {
+          const items = await api.getBloqueosProfesional(professional.id);
+          return items
+            .filter((item) => item.motivo === "Agenda cerrada")
+            .map((item) => ({ ...item, profesional: professional.nombre }));
+        }),
+      );
+      setClosedDays(
+        itemsByProfessional
+          .flat()
+          .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))),
+      );
+    } catch (requestError) {
+      handleAdminRequestError(requestError);
+    }
+  }, [handleAdminRequestError, isLoggedIn, profesionales]);
+
+  useEffect(() => {
+    if (!isLoggedIn || profesionales.length === 0) return;
+    const timeoutId = window.setTimeout(refreshClosedDays, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [isLoggedIn, profesionales.length, refreshClosedDays]);
+
+  useEffect(() => {
+    if (activeTab !== "cerrar-dia") return;
+    const timeoutId = window.setTimeout(refreshClosedDays, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [activeTab, refreshClosedDays]);
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -497,6 +533,12 @@ export default function Admin() {
           motivo: "Agenda cerrada",
         },
       );
+      if (bloqueo) {
+        setClosedDays((currentDays) => [
+          { ...bloqueo, profesional: closeDayConfirmation.profesional },
+          ...currentDays,
+        ]);
+      }
       if (String(availabilityForm.idProfesional) === String(closeDayConfirmation.idProfesional)) {
         setBloqueos((currentBloqueos) => [bloqueo, ...currentBloqueos]);
       }
@@ -509,6 +551,18 @@ export default function Admin() {
       handleAdminRequestError(requestError);
     } finally {
       setIsClosingDay(false);
+    }
+  }
+
+  async function handleReopenDay(closedDay) {
+    try {
+      setError("");
+      await api.deleteBloqueo(closedDay.id);
+      setClosedDays((currentDays) => currentDays.filter((item) => item.id !== closedDay.id));
+      setBloqueos((currentBlocks) => currentBlocks.filter((item) => item.id !== closedDay.id));
+      setMessage(`Agenda de ${closedDay.profesional} rehabilitada para el ${formatDate(closedDay.fecha)}.`);
+    } catch (requestError) {
+      handleAdminRequestError(requestError);
     }
   }
 
@@ -1130,6 +1184,30 @@ export default function Admin() {
                 Cerrar día
               </button>
             </form>
+            <div className="admin-subsection mt-8">
+              <h3 className="admin-subtitle">Días cerrados</h3>
+              {closedDays.length > 0 ? (
+                <div className="admin-scroll-list admin-scroll-list-small mt-4">
+                  {closedDays.map((closedDay) => (
+                    <div className="admin-list-row" key={closedDay.id}>
+                      <span>
+                        <strong>{closedDay.profesional}</strong>
+                        <small>{formatDate(closedDay.fecha)}</small>
+                      </span>
+                      <button
+                        className="admin-compact-button"
+                        onClick={() => handleReopenDay(closedDay)}
+                        type="button"
+                      >
+                        Rehabilitar día
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-on-surface-variant">No hay días cerrados.</p>
+              )}
+            </div>
           </section>
         ) : (
           <section className="admin-panel mt-8">
