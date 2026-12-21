@@ -8,7 +8,7 @@ export default function SpaceGallery({ images }) {
       {current => images.map((src, index) => (
         <figure className="space-gallery-slide" key={src} aria-hidden={index !== current}>
           <img src={src} draggable={false} alt={`Moon Studio, vista ${index + 1}`}
-            loading={index < 2 ? "eager" : "lazy"} />
+            loading="eager" />
         </figure>
       ))}
     </MoonCarousel>

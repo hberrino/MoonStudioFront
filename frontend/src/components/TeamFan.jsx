@@ -36,8 +36,9 @@ export default function TeamFan({ team, onOpen }) {
       {mobile ? (
         <Swiper className="fan-mobile" centeredSlides slidesPerView="auto" loop
           initialSlide={current} onSwiper={setSlider} slideToClickedSlide
-          onSlideChange={swiper => setIndex(swiper.realIndex)}
-          speed={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400}>
+          loopPreventsSliding={false}
+          onRealIndexChange={swiper => setIndex(swiper.realIndex)}
+          speed={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300}>
           {team.map((member, i) => (
             <SwiperSlide key={member.id}>
               <button type="button" tabIndex={i === current ? 0 : -1}

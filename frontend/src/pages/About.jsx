@@ -15,7 +15,7 @@ import { api } from "../lib/api.js";
 
 
 const spaceImages = [
-  "/images/espacio/espacio1.jpg",
+  "/images/espacio/espacio1.webp",
   "/images/espacio/espacio2.jpg",
   "/images/espacio/espacio3.jpg",
   "/images/espacio/espacio4.jpg",
@@ -35,15 +35,9 @@ function preloadImage(src) {
     }
 
     const image = new Image();
-    image.onload = resolve;
-    image.onerror = resolve;
+    image.onload = () => resolve(image.decode?.().catch(() => undefined));
+    image.onerror = () => resolve();
     image.src = src;
-  });
-}
-
-function wait(ms) {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms);
   });
 }
 
@@ -110,10 +104,7 @@ export default function About() {
     modalRequestRef.current = requestId;
     setPendingModal("profile");
 
-    Promise.race([
-      Promise.all([preloadImage(person.image), preloadImage(person.workImages[0])]),
-      wait(900),
-    ]).then(() => {
+    Promise.all([person.image, ...person.workImages].map(preloadImage)).then(() => {
       if (modalRequestRef.current !== requestId) return;
       setSelectedId(person.id);
       setPendingModal("");
@@ -122,11 +113,11 @@ export default function About() {
 
   const openSpaceModal = (view) => {
     const requestId = modalRequestRef.current + 1;
-    const firstImage = view === "map" ? "/images/espacio/map.jpg" : spaceImages[0];
+    const images = view === "map" ? ["/images/espacio/map.jpg"] : spaceImages;
     modalRequestRef.current = requestId;
     setPendingModal("space");
 
-    Promise.race([preloadImage(firstImage), wait(900)]).then(() => {
+    Promise.all(images.map(preloadImage)).then(() => {
       if (modalRequestRef.current !== requestId) return;
       setSpaceModalView(view);
       setIsSpaceModalOpen(true);
@@ -166,6 +157,8 @@ export default function About() {
       <TeamFan team={team} onOpen={openProfile} />
       {pendingModal ? (
         <div className="profile-modal-backdrop moon-wait">
+          <ModalClose label="Cancelar carga" immediate
+            onClose={pendingModal === "profile" ? closeProfile : closeSpaceModal} />
           <div role="status">
             <span className="sr-only">Cargando…</span>
             <MoonMark />
@@ -220,7 +213,7 @@ export default function About() {
                       {selectedPerson.workImages.map((image, index) => (
                         <SwiperSlide key={image}>
                           <img src={image} alt={`Trabajo ${index + 1} de ${selectedPerson.name}`}
-                            loading={index === 0 ? "eager" : "lazy"} />
+                            loading="eager" />
                         </SwiperSlide>
                       ))}
                     </Swiper>
@@ -345,11 +338,11 @@ export default function About() {
 
 
 
-function ModalClose({ label, onClose }) {
+function ModalClose({ label, onClose, immediate = false }) {
   function dismiss(event) {
     const button = event.currentTarget;
     const backdrop = button.closest(".profile-modal-backdrop");
-    if (!backdrop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (immediate || !backdrop || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onClose();
       return;
     }

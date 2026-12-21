@@ -1093,13 +1093,18 @@ export default function Admin() {
         ) : activeTab === "perfil" ? (
           <section className="admin-panel mt-8">
             <h2 className="admin-panel-title">Mi perfil</h2>
-            <p className="mt-2 text-on-surface-variant">
-              Elegí un profesional para editar sus fotos públicas y su correo de notificaciones.
-            </p>
-            <form className="admin-profile-form mt-6" onSubmit={handleProfileEmailSubmit}>
+            <div id="profile-help" className="mt-4 rounded-2xl border border-[#b58d54]/40 bg-[#b58d54]/10 p-4">
+              <strong>Elegí tu nombre para editar tu perfil público</strong>
+              <p className="mt-1 text-sm leading-relaxed text-on-surface-variant">
+                Podés cambiar tu foto de perfil, editar tu descripción y agregar o quitar fotos de tus trabajos.
+                Tocá «Guardar perfil» para publicar los cambios en Equipo Moon.
+              </p>
+            </div>
+            <div className="mt-5 max-w-md">
               <label className="block">
                 <span className="form-label">Profesional</span>
                 <select
+                  aria-describedby="profile-help"
                   className="form-input form-input-boxed"
                   onChange={(event) => {
                     const selectedProfessional = profesionales.find(
@@ -1113,7 +1118,7 @@ export default function Admin() {
                   required
                   value={profileForm.idProfesional}
                 >
-                  <option value="">Profesional</option>
+                  <option value="">Elegí tu nombre</option>
                   {profesionales.map((professional) => (
                     <option key={professional.id} value={professional.id}>
                       {professional.nombre}
@@ -1121,7 +1126,14 @@ export default function Admin() {
                   ))}
                 </select>
               </label>
-              <label className="block">
+            </div>
+            {profileForm.idProfesional && (
+              <ProfilePhotos key={profileForm.idProfesional} id={profileForm.idProfesional} />
+            )}
+            <div className="admin-subsection">
+            <h3 className="admin-subtitle">Notificaciones por correo</h3>
+            <form className="mt-4 flex flex-wrap items-end gap-4" onSubmit={handleProfileEmailSubmit}>
+              <label className="block min-w-0 flex-auto">
                 <span className="form-label">Correo</span>
                 <input
                   className="form-input form-input-boxed"
@@ -1139,12 +1151,9 @@ export default function Admin() {
               </button>
             </form>
             <p className="mt-4 text-sm leading-relaxed text-on-surface-variant">
-              Si el correo queda vacio, el profesional seguira funcionando normalmente, solo sin
-              notificaciones por mail.
+              Si dejás el correo vacío, podés seguir recibiendo turnos sin avisos por correo.
             </p>
-            {profileForm.idProfesional && (
-              <ProfilePhotos key={profileForm.idProfesional} id={profileForm.idProfesional} />
-            )}
+            </div>
           </section>
         ) : activeTab === "cerrar-dia" ? (
           <section className="admin-panel mt-8">

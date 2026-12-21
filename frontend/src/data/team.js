@@ -42,7 +42,7 @@ export const team = [
     profession: "Profesional",
     role: "Cejas y pestañas",
     bio: "Especialista en miradas. Extensiones de pestañas y perfilado de cejas con un enfoque personalizado y cuidado profesional.",
-    image: "/images/profesionales/trabajos/Daiana/Perfil.jpg",
+    image: "/images/profesionales/trabajos/Daiana/Perfil.webp",
     instagram: "https://www.instagram.com/dailash.ok/",
     workImages: [
       "/images/profesionales/trabajos/Daiana/trabajos1.png",
@@ -77,11 +77,11 @@ export const team = [
     image: "/images/profesionales/trabajos/Julieta/perfil.jpg",
     instagram: "https://www.instagram.com/chambers.nails/",
     workImages: [
-      "/images/profesionales/trabajos/Julieta/trabajos1.jpeg",
+      "/images/profesionales/trabajos/Julieta/trabajos1.webp",
       "/images/profesionales/trabajos/Julieta/trabajos2.jpeg",
       "/images/profesionales/trabajos/Julieta/trabajos3.jpeg",
       "/images/profesionales/trabajos/Julieta/trabajos4.jpeg",
-      "/images/profesionales/trabajos/Julieta/trabajos5.jpeg",
+      "/images/profesionales/trabajos/Julieta/trabajos5.webp",
       "/images/profesionales/trabajos/Julieta/trabajos6.jpeg",
       "/images/profesionales/trabajos/Julieta/trabajos7.jpeg",
     ],

@@ -32,12 +32,9 @@
   width: 124%;
   max-width: none;
   transform: translate(var(--shift), var(--drop)) rotate(var(--angle));
-  filter: saturate(.72);
 }
 .fan-slot[aria-pressed="true"] img {
   transform: translateY(-7%) scale(1.08);
-  box-shadow: 0 19px 34px #39281536;
-  filter: none;
 }
 .fan-caption {
   display: grid;
@@ -83,6 +80,8 @@
 .fan-mobile .swiper-slide-active button { transform: translateY(-2%); }
 @media (prefers-reduced-motion: no-preference) {
   .fan-slot img, .fan-mobile button {
-    transition: transform .38s cubic-bezier(.2,.75,.25,1), filter .3s, box-shadow .3s;
+    transition: transform .3s cubic-bezier(.2,.75,.25,1);
+    backface-visibility: hidden;
   }
+  .fan-mobile .swiper-wrapper { transition-timing-function: cubic-bezier(.2,.75,.25,1); }
 }
