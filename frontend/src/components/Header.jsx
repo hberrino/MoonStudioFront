@@ -33,7 +33,10 @@ export default function Header({ night, toggleTheme }) {
       aria-label={night ? "Activar modo claro" : "Activar modo oscuro"} onClick={toggleTheme}>
       <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true">
         <circle cx="20" cy="20" r="14" fill="#f8d496" />
-        <circle className="lunar-eclipse" cx="26" cy="14" r="13" fill="#312923" />
+        <defs><clipPath id="theme-disc"><circle cx="20" cy="20" r="14" /></clipPath></defs>
+        <g clipPath="url(#theme-disc)">
+          <circle className="lunar-eclipse" cx="20" cy="20" r="15" />
+        </g>
         <path fill="#fff0c6" d="M29 5Q29 11 35 11Q29 11 29 17Q29 11 23 11Q29 11 29 5Z" />
       </svg>
       <span aria-hidden="true">{night ? "Modo claro" : "Modo oscuro"}</span>
