@@ -1,3 +1,4 @@
+import LunarAction from "./LunarAction.jsx";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -9,7 +10,7 @@ const navItems = [
   { label: "Reservar turno", href: "/#reservar" },
 ];
 
-export default function Header() {
+export default function Header({ night, toggleTheme }) {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -27,13 +28,27 @@ export default function Header() {
 
   const isVisible = location.pathname !== "/" || hasScrolled || isOpen;
 
+  const switchButton = (
+    <button className="phase-switch" type="button"
+      aria-label={night ? "Activar modo claro" : "Activar modo oscuro"} onClick={toggleTheme}>
+      <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="14" fill="#f8d496" />
+        <circle className="lunar-eclipse" cx="26" cy="14" r="13" fill="#312923" />
+        <path fill="#fff0c6" d="M29 5Q29 11 35 11Q29 11 29 17Q29 11 23 11Q29 11 29 5Z" />
+      </svg>
+      <span aria-hidden="true">{night ? "Modo claro" : "Modo oscuro"}</span>
+    </button>
+  );
+
   return (
+    <>
+    {!isVisible && <div className="hero-switch">{switchButton}</div>}
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b border-outline-variant/40 bg-background/82 shadow-lunar backdrop-blur-md transition duration-500 ${
         isVisible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"
       }`}
     >
-      <div className="mx-auto grid max-w-container grid-cols-[auto_auto] items-center justify-between px-5 py-4 md:grid-cols-[1fr_auto_1fr] md:px-16 md:py-6">
+      <div className="moon-navigation mx-auto grid max-w-container grid-cols-[auto_auto] items-center justify-between px-5 py-4 md:grid-cols-[1fr_auto_1fr] md:px-16 md:py-6">
         <a
           aria-label="Moon Studio inicio"
           className="site-logo-link"
@@ -57,12 +72,9 @@ export default function Header() {
           ))}
         </nav>
 
-        <a
-          className="hidden rounded-full border border-[#5b4f3f] bg-[#5b4f3f] px-5 py-3 text-label uppercase text-white transition hover:border-[#4f4436] hover:bg-[#4f4436] hover:shadow-[0_10px_26px_rgba(80,69,52,0.18)] md:inline-flex md:justify-self-end"
-          href="/#reservar"
-        >
-          Reservar turno
-        </a>
+        <div className="nav-actions">
+          {isVisible && switchButton}
+        <LunarAction icon="calendar" className="lunar-header" href="/#reservar">Reservar turno</LunarAction>
 
         <button
           aria-expanded={isOpen}
@@ -77,6 +89,7 @@ export default function Header() {
             <span className={`menu-line top-4 ${isOpen ? "-translate-y-2 -rotate-45" : ""}`} />
           </span>
         </button>
+        </div>
       </div>
 
       {isOpen ? (
@@ -96,5 +109,6 @@ export default function Header() {
         </nav>
       ) : null}
     </header>
+    </>
   );
 }

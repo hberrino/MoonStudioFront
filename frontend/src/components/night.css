@@ -1,0 +1,151 @@
+.sector-picker { display:grid; gap:1rem; margin-bottom:1.5rem; }
+.sector-picker .booking-sector-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.sector-picker .booking-sector-card.is-selected > span { color:#79511c; background:#f5d8a2; }
+@media(min-width:768px) {
+  .sector-picker .booking-sector-card { display:flex; align-items:center; gap:1rem; text-align:left; }
+}
+.hero-switch { position:fixed; top:16px; right:18px; z-index:70; }
+.nav-actions { display:flex; align-items:center; justify-self:end; gap:10px; }
+@media (min-width:768px) {
+  .nav-actions .phase-switch { order: 2; margin-left: clamp(4px, 1vw, 16px); }
+}
+.phase-switch {
+  display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0;
+  background:#312923; border:1px solid #cbaa75; border-radius:50%; cursor:pointer;
+  box-shadow:0 3px 15px #17111226;
+}
+.phase-switch svg { display:block; width:30px; height:30px; }
+.phase-switch {
+  position: relative;
+  background: #443932;
+  border-color: #d4bd99;
+  box-shadow: 0 2px 7px #39291d12;
+}
+.phase-switch .lunar-eclipse { fill: #443932; }
+.phase-switch span {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  background: #382f29;
+  color: #fff5df;
+  padding: .4rem .7rem;
+  border-radius: .6rem;
+  font-size: .75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.phase-switch:focus-visible span { visibility: visible; }
+@media (hover: hover) {
+  .phase-switch:hover span { visibility: visible; }
+}
+@media (min-width:768px) {
+  .moon-navigation { grid-template-columns: auto 1fr auto; }
+}
+@media (max-width:380px) {
+  .moon-navigation { padding-inline: 10px; }
+  .nav-actions { gap: 5px; }
+
+}
+[data-theme=night] .phase-switch .lunar-eclipse { transform:translate(-3px,3px); }
+.phase-switch:focus-visible { outline:3px solid #b98b52; outline-offset:3px; }
+@media(min-width:768px) and (max-width:1024px) {
+  .moon-navigation { padding-inline:1rem; grid-template-columns:auto 1fr auto; }
+  .moon-navigation nav { gap:1rem; }
+  .nav-actions .lunar-header { font-size:.78rem; padding:.5rem .75rem; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .phase-switch .lunar-eclipse { transition:transform .65s cubic-bezier(.2,.75,.25,1); }
+  .site-background { transition:background-color .45s,color .45s; }
+}
+.site-background[data-theme=night] {
+  color-scheme:dark;
+  --color-background:#181719;
+  --color-primary:#f1d7ae;
+  --color-secondary:#e6cba7;
+  --color-tertiary:#d4b893;
+  --color-on-background:#f8eee0;
+  --color-on-surface-variant:#e0d4c6;
+  --color-on-secondary-fixed-variant:#ead7bf;
+  --color-surface-container:#2c2829;
+  --color-surface-container-low:#242123;
+  --color-surface-bright:#302b2a;
+  --color-surface-variant:#353032;
+  --color-outline-variant:#76654e;
+  --shadow-halo:0 12px 36px #0003;
+  --shadow-lunar:0 6px 26px #0003;
+  background:#181719;
+  color:#f7ecdc;
+  & header { background:#1c191af2; }
+  & :is(.site-logo-img,.footer-logo-img) { filter:brightness(0) invert(.9); }
+  & :is(.service-slide,.profile-modal,.space-modal,.policy-card,.booking-confirmation-modal,.moon-summary,.booking-contact-consent,.booking-service-summary,.booking-choice-summary),
+  & #reservar .booking-form-card {
+    background:linear-gradient(130deg,#302b2a,#242123);
+    border-color:#6c5842; color:#f7ecdc; box-shadow:0 14px 35px #0003;
+  }
+  & :is(.section-heading,.profile-modal-copy,.space-preview-copy,.booking-time-heading,.booking-confirmation-modal,.booking-service-summary,.policies-hero,.policy-card,.policies-contact,.booking-choice-summary,.booking-choice-heading) :is(h1,h2,h3,p,span,strong,small),
+  & :is(.profile-work-title,.form-label,.moon-summary dt,.nav-link,.fan-caption,.fan-caption p,.service-category,.booking-step strong,.booking-calendar-header strong,.booking-calendar-weekdays,.booking-calendar-legend,.space-controls,.booking-select-help,.booking-mobile-service-selected,.booking-contact-consent,.booking-confirmation-note) {
+    color:#ecdac1;
+  }
+  & :is(.service-slide,.profile-modal-copy,.moon-fan,.policies-page,.booking-form-card) :is(h2,h3) { color:#ffe4ba; text-shadow:none; }
+  & :is(.service-slide,.profile-modal-copy,.policies-page,.booking-form-card) p { color:#ded3c8; }
+  & .booking-steps .booking-step-active strong { color:#ffda95; }
+  & .booking-step-active .phase-disc { box-shadow:0 0 0 2px #d2ac68,0 0 18px #dea85844; }
+  & .booking-step:not(.booking-step-active) .phase-disc { filter:none; }
+  & :is(.booking-calendar,.booking-time-panel,.booking-mobile-service-select,.booking-choice-card,.form-input,.moon-hours button,.booking-service-card,.booking-confirmation-details),
+  & #reservar .booking-service-select {
+    background-color:#211e20; border-color:#72624e; color:#f5e8d3;
+  }
+  & .booking-date-time-layout .booking-time-panel { background:#211e20; }
+  & .booking-form-card .booking-choice-card { background:#332e2d; color:#f6e3c5; }
+  & .booking-choice-card strong { color:inherit; }
+  & .booking-form-card .booking-choice-card.is-selected,
+  & .moon-hours button[aria-pressed=true] { background:#59442e; color:#ffe2a6; box-shadow:inset 0 0 0 1px #dfbe88; }
+  & .booking-calendar-day-available { background:#28453b; color:#d6f8e2; border-color:#527c69; }
+  & .booking-calendar-day-unavailable { background:#492e30; color:#ffd5ca; border-color:#76504d; }
+  & .booking-calendar .booking-calendar-day-selected { background:#efcf96; color:#38291d; }
+  & .booking-calendar-legend .is-available { background:#6baa8d; }
+  & .booking-calendar-legend .is-unavailable { background:#bd7976; }
+  & .booking-calendar .moon-watermark { opacity:.16; }
+  & .form-input::placeholder { color:#b7aaa0; }
+  & .booking-service-select::picker(select) { background:#282326; }
+  & .booking-service-select option { color:#f5dfbf; background:#282326; }
+  & .booking-service-select option:is(:hover,:focus,:checked) { background:#5b4936; }
+  & .lunar-back { color:#ffe3b6; }
+  & .lunar-back:hover { background:#3f342d; }
+  & .swiper { --swiper-pagination-color:#edc994; --swiper-pagination-bullet-inactive-color:#e5d5c0; }
+  & .fan-position .is-current { background:#efc37f; }
+  & .fan-position span:not(.is-current) { background:#776451; }
+  & .form-error { color:#ffa999; }
+}
+
+
+
+@keyframes lunar-reveal {
+  from { clip-path: circle(20px at var(--eclipse-center)); }
+  to { clip-path: circle(var(--eclipse-radius) at var(--eclipse-center)); }
+}
+@keyframes lunar-halo {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  35% { filter: drop-shadow(0 0 13px #edc886); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-eclipse] .site-background { transition: none; }
+  html[data-eclipse] .phase-switch { view-transition-name: moon-switch; }
+  html[data-eclipse]::view-transition-old(root),
+  html[data-eclipse]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-eclipse="dusk"]::view-transition-new(root),
+  html[data-eclipse="dawn"]::view-transition-old(root) {
+    z-index: 2;
+    animation: lunar-reveal .68s cubic-bezier(.55,.08,.25,1) both;
+  }
+  html[data-eclipse="dawn"]::view-transition-old(root) { animation-direction: reverse; }
+  html[data-eclipse]::view-transition-group(moon-switch) {
+    z-index: 3;
+    animation: lunar-halo .68s ease both;
+    pointer-events: none;
+  }
+}

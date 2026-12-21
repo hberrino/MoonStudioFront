@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api } from "../lib/api.js";
+import { api, demo } from "../lib/api.js";
 import AdminAgenda from "./AdminAgenda.jsx";
+import ProfilePhotos from "./ProfilePhotos.jsx";
 
 const emptyServiceForm = {
   nombre: "",
@@ -58,9 +59,9 @@ const intervalos = [
 ];
 
 export default function Admin() {
-  const [token, setToken] = useState(() => localStorage.getItem("moon_admin_token") || "");
+  const [token, setToken] = useState(() => demo ? "demo" : localStorage.getItem("moon_admin_token") || "");
   const [loginForm, setLoginForm] = useState({ nombre: "", password: "" });
-  const [activeTab, setActiveTab] = useState("turnos");
+  const [activeTab, setActiveTab] = useState(demo ? "perfil" : "turnos");
   const [turnos, setTurnos] = useState([]);
   const [servicios, setServicios] = useState([]);
   const [profesionales, setProfesionales] = useState([]);
@@ -640,6 +641,7 @@ export default function Admin() {
 
   return (
     <main className={`admin-page min-h-screen px-5 py-8 md:px-10${activeTab === "turnos" ? " admin-page-agenda" : ""}`}>
+      {demo && <p className="text-center">Demo local · Las fotos se guardan solo en este navegador.</p>}
       <div className="mx-auto max-w-container">
         <header className="flex flex-col gap-5 border-b border-outline-variant/50 pb-6 md:flex-row md:items-center md:justify-between">
           <div>
@@ -663,7 +665,7 @@ export default function Admin() {
             <option value="turnos">Turnos</option>
             <option value="servicios">Servicios y precios</option>
             <option value="disponibilidad">Disponibilidad</option>
-            <option value="perfil">Mi correo</option>
+            <option value="perfil">Mi perfil</option>
             <option value="cerrar-dia">Cerrar día</option>
             <option value="agendar">Agendar turno</option>
           </select>
@@ -696,7 +698,7 @@ export default function Admin() {
             onClick={() => setActiveTab("perfil")}
             type="button"
           >
-            Mi correo
+            Mi perfil
           </button>
           <button
             className={`admin-tab ${activeTab === "cerrar-dia" ? "admin-tab-active" : ""}`}
@@ -1090,9 +1092,9 @@ export default function Admin() {
           </section>
         ) : activeTab === "perfil" ? (
           <section className="admin-panel mt-8">
-            <h2 className="admin-panel-title">Mi correo</h2>
+            <h2 className="admin-panel-title">Mi perfil</h2>
             <p className="mt-2 text-on-surface-variant">
-              Carga el correo de cada profesional para futuras notificaciones de turnos.
+              Elegí un profesional para editar sus fotos públicas y su correo de notificaciones.
             </p>
             <form className="admin-profile-form mt-6" onSubmit={handleProfileEmailSubmit}>
               <label className="block">
@@ -1140,6 +1142,9 @@ export default function Admin() {
               Si el correo queda vacio, el profesional seguira funcionando normalmente, solo sin
               notificaciones por mail.
             </p>
+            {profileForm.idProfesional && (
+              <ProfilePhotos key={profileForm.idProfesional} id={profileForm.idProfesional} />
+            )}
           </section>
         ) : activeTab === "cerrar-dia" ? (
           <section className="admin-panel mt-8">

@@ -1,0 +1,88 @@
+.moon-fan { text-align: center; color: #49392e; }
+.moon-fan button { cursor: pointer; }
+.moon-fan button:focus-visible { outline: 2px solid #916d44; outline-offset: 4px; }
+.fan-row {
+  display: flex;
+  width: 85%;
+  margin: 0 auto;
+  padding: 2rem 0 4.5rem;
+  isolation: isolate;
+}
+.fan-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  aspect-ratio: 1 / 1.65;
+}
+.fan-slot img, .fan-mobile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  border-radius: 1.15rem;
+  border: 5px solid #fffaf3;
+  box-shadow: 0 12px 25px #39281526, 0 2px 5px #39281514;
+  pointer-events: none;
+}
+.fan-slot img {
+  position: absolute;
+  top: 0;
+  left: -12%;
+  width: 124%;
+  max-width: none;
+  transform: translate(var(--shift), var(--drop)) rotate(var(--angle));
+  filter: saturate(.72);
+}
+.fan-slot[aria-pressed="true"] img {
+  transform: translateY(-7%) scale(1.08);
+  box-shadow: 0 19px 34px #39281536;
+  filter: none;
+}
+.fan-caption {
+  display: grid;
+  align-items: center;
+  gap: .5rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.fan-caption h3 { font-size: clamp(1.55rem, 3.5vw, 2.55rem); line-height: 1.15; text-wrap: balance; }
+.fan-caption p { font-size: .93rem; margin-top: .5rem; color: #736353; }
+.fan-position { display: flex; justify-content: center; gap: 6px; margin-bottom: .4rem; }
+.fan-position span { width: 5px; height: 5px; border-radius: 9px; background: #d5cabc; }
+.fan-position .is-current { width: 17px; background: #88694b; }
+@media (max-width: 799px) {
+  .moon-fan .lunar-action.lunar-profile[data-icon="profile"] {
+    margin-top: .85rem;
+    padding: .4rem 1rem;
+    min-height: 44px;
+    gap: .42rem;
+    font-size: .85rem;
+    line-height: 1.2;
+  }
+  .moon-fan .lunar-profile .lunar-emblem { width: 20px; height: 20px; }
+}
+.fan-open {
+  display: inline-flex;
+  align-items: center;
+  gap: .9rem;
+  background: #49392e;
+  color: #fffaf4;
+  padding: .8rem 1.65rem;
+  margin-top: 1.25rem;
+  border-radius: 99px;
+  font-weight: 500;
+}
+.fan-open:hover { color: white; background: #71533c; }
+.fan-mobile.swiper { padding: 1.75rem 0 2.5rem; }
+.fan-mobile .swiper-slide { width: min(63%, 290px); height: auto; }
+.fan-mobile button { width: 100%; display: block; aspect-ratio: 4/5; transform: scale(.86); }
+.fan-mobile .swiper-slide-prev button { transform: translate(12%, 6%) rotate(-9deg) scale(.9); }
+.fan-mobile .swiper-slide-next button { transform: translate(-12%, 6%) rotate(9deg) scale(.9); }
+.fan-mobile .swiper-slide-active { z-index: 2; }
+.fan-mobile .swiper-slide-active button { transform: translateY(-2%); }
+@media (prefers-reduced-motion: no-preference) {
+  .fan-slot img, .fan-mobile button {
+    transition: transform .38s cubic-bezier(.2,.75,.25,1), filter .3s, box-shadow .3s;
+  }
+}

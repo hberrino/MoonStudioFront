@@ -1,6 +1,8 @@
 const API_URL = import.meta.env.VITE_API_URL || "/api";
+export const demo = import.meta.env.DEV && import.meta.env.MODE === "demo";
 
 export async function apiFetch(path, options = {}) {
+  if (demo) return (await import("./demo.js")).simulate(path, options);
   const token = localStorage.getItem("moon_admin_token");
   const headers = {
     "Content-Type": "application/json",
@@ -30,6 +32,10 @@ export async function apiFetch(path, options = {}) {
 }
 
 export const api = {
+  getProfiles: () => apiFetch("/perfiles/"),
+  saveProfile: (profile) => apiFetch(`/perfiles/${profile.id}`, {
+    method: "PUT", body: JSON.stringify(profile),
+  }),
   login: (payload) =>
     apiFetch("/auth/login", {
       method: "POST",

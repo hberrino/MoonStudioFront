@@ -13,9 +13,11 @@
     "@fontsource/bodoni-moda": "^5.2.7",
     "@fontsource/dm-sans": "^5.2.8",
     "@tailwindcss/vite": "^4.2.4",
+    "embla-carousel-react": "^8.6.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.15.1",
+    "swiper": "^12.2.0",
     "tailwindcss": "^4.2.4"
   },
   "devDependencies": {

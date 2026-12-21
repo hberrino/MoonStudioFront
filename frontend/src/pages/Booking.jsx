@@ -1,5 +1,6 @@
+import LunarAction from "../components/LunarAction.jsx";
 import { useEffect, useMemo, useState } from "react";
-import { api } from "../lib/api.js";
+import { api, demo } from "../lib/api.js";
 
 const initialFormValues = {
   name: "",
@@ -58,13 +59,15 @@ export default function Booking() {
       (service) => (service.seccion || "peluqueria") === selectedServiceSection,
     );
   }, [selectedServiceSection, servicios]);
-  const availableServiceSections = useMemo(
-    () =>
-      serviceSections.filter((section) =>
-        servicios.some((service) => (service.seccion || "peluqueria") === section.value),
-      ),
-    [servicios],
-  );
+  const availableServiceSections = useMemo(() => {
+    const sectors = new Set(servicios.map(service => service.seccion || "peluqueria"));
+    const known = serviceSections.filter(({ value }) => sectors.delete(value));
+    const extra = Array.from(sectors, value => ({
+      value,
+      label: value.replace(/[_-]+/g, " ").trim().replace(/^./u, letter => letter.toUpperCase()),
+    }));
+    return [...known, ...extra];
+  }, [servicios]);
   const profesionalesPorServicio = useMemo(() => {
     const serviceMap = {};
 
@@ -337,6 +340,7 @@ export default function Booking() {
 
   return (
     <section className="section-shell" id="reservar">
+      {demo && <p className="text-center">Demo local · Usá datos ficticios. No se envían correos ni se generan turnos reales.</p>}
       <div className="section-heading" data-reveal>
         <p className="text-label uppercase text-tertiary">Reservar turno</p>
         <h2>Agenda tu cita</h2>
@@ -348,6 +352,7 @@ export default function Booking() {
           className="booking-form-card rounded-lg border border-outline-variant/30 bg-surface-bright/70 p-6 shadow-halo backdrop-blur-sm md:p-10"
           onSubmit={handleSubmit}
         >
+          <LunarPhase phase={currentStep} backdrop />
           <div className="booking-steps" aria-label="Pasos de reserva">
             <StepIndicator currentStep={currentStep} number={1} title="Datos" />
             <StepIndicator currentStep={currentStep} number={2} title="Servicio" />
@@ -398,7 +403,7 @@ export default function Booking() {
 
           {currentStep === 2 ? (
             <>
-              <div className="booking-choice-mobile">
+              <div className="sector-picker">
                 <ChoiceHeading number="1" title="Elegí un sector" subtitle="¿Qué tipo de servicio buscás?" />
                 <div className="booking-sector-grid">
                   {availableServiceSections.map((section) => (
@@ -415,12 +420,14 @@ export default function Booking() {
                       }}
                       type="button"
                     >
-                      <span>{getSectionInitial(section.label)}</span>
+                      <span><SectorIcon /></span>
                       <strong>{section.label}</strong>
                     </button>
                   ))}
                 </div>
 
+              </div>
+              <div className="booking-choice-mobile">
                 {selectedServiceSection ? (
                   <>
                     <ChoiceHeading number="2" title="Elegí un servicio" subtitle="Seleccioná la opción que preferís." />
@@ -490,29 +497,7 @@ export default function Booking() {
 
               <div className="booking-choice-legacy">
               <FormGroup title="Servicio">
-                <label className="booking-select-shell">
-                  <span className="form-label">Sector</span>
-                  <select
-                    className="form-input form-input-boxed booking-service-select"
-                    name="service-section-select"
-                    onChange={(event) => {
-                      setSelectedServiceSection(event.target.value);
-                      setSelectedServicio("");
-                      setSelectedProfesional("");
-                      setSelectedDate("");
-                      updateField("time", "");
-                    }}
-                    required
-                    value={selectedServiceSection}
-                  >
-                    <option value="">Selecciona un sector</option>
-                    {availableServiceSections.map((section) => (
-                      <option key={section.value} value={section.value}>
-                        {section.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+
                 <label className="booking-select-shell">
                   <span className="form-label">Servicio</span>
                   <select
@@ -637,7 +622,7 @@ export default function Booking() {
             <FormGroup title="Fecha y hora">
               <div className="booking-date-time-layout">
                 <div className="booking-calendar" aria-label="Calendario de turnos">
-                  <div className="booking-calendar-header">
+                  <LunarPhase phase={3} backdrop calendar /><div className="booking-calendar-header">
                     <button
                       aria-label="Mes anterior"
                       disabled={!canChangeCalendarMonth(calendarMonth, -1)}
@@ -695,71 +680,61 @@ export default function Booking() {
                     <span><i className="is-unavailable" /> Sin horarios</span>
                   </div>
                 </div>
-                <label className="booking-time-panel">
+                <section className="booking-time-panel" aria-labelledby="hour-heading">
                   <div className="booking-time-heading">
-                    <span className="text-label uppercase text-tertiary">Horario</span>
-                    <strong>
-                      {selectedDate ? formatBookingDate(selectedDate) : "Elegí un día disponible"}
+                    <span className="text-label uppercase text-tertiary" id="hour-heading">Horarios disponibles</span>
+                    <strong aria-live="polite">
+                      {selectedDate ? formatBookingDate(selectedDate) : "Elegí un día en el calendario"}
                     </strong>
                   </div>
-                  <div className="booking-time-control">
-                    <span className="form-label">Horario preferido</span>
-                    <select
-                      className="form-input form-input-boxed"
-                      disabled={!selectedDate || isLoadingHorarios}
-                      id="time"
-                      name="time"
-                      onChange={(event) => updateField("time", event.target.value)}
-                      required
-                      value={formValues.time}
-                    >
-                      <option value="">
-                        {getTimePlaceholder({
-                          isLoadingHorarios,
-                          selectedDate,
-                          selectedProfesional,
-                        })}
-                      </option>
-                      {visibleHorarios.map((time) => (
-                        <option key={time} value={time}>
-                          {time}
-                        </option>
+                  {selectedDate && (isLoadingHorarios || !visibleHorarios.length ? (
+                    <p role="status">{isLoadingHorarios ? "Buscando horarios…" : "No quedan horarios. Probá con otro día."}</p>
+                  ) : (
+                    <div className="moon-hours" role="group" aria-label="Elegí un horario">
+                      {visibleHorarios.map(time => (
+                        <button type="button" key={time} aria-pressed={formValues.time === time}
+                          onClick={() => updateField("time", time)}>{time.slice(0, 5)}</button>
                       ))}
-                    </select>
-                  </div>
-                  <small>
-                    Los horarios mostrados corresponden a la profesional seleccionada.
-                  </small>
-                </label>
+                    </div>
+                  ))}
+                </section>
               </div>
-              {selectedDate && !isLoadingHorarios && visibleHorarios.length === 0 ? (
-                <p className="text-sm leading-relaxed text-on-surface-variant">
-                  Sin disponibilidad para ese dia.
-                </p>
-              ) : null}
             </FormGroup>
           ) : null}
 
           {status.message ? <p className="form-error">{status.message}</p> : null}
 
+          {currentStep === 3 && (
+            <details className="moon-summary">
+              <summary><span className="font-display">Tu cita en Moon</span><span className="review-label">Ver resumen</span><span className="hide-label">Ocultar resumen</span></summary>
+              <dl>
+                <div><dt>Servicio</dt><dd>{selectedServiceData?.nombre}</dd></div>
+                <div><dt>Profesional</dt><dd>{profesionales.find(p => String(p.id) === selectedProfesional)?.nombre}</dd></div>
+                <div><dt>Fecha y hora</dt><dd aria-live="polite">
+                  {selectedDate ? formatBookingDate(selectedDate) : "Elegí un día"}
+                  {selectedDate && (formValues.time ? ` · ${formValues.time} hs` : " · Elegí un horario")}
+                </dd></div>
+              </dl>
+            </details>
+          )}
           <div className="booking-actions">
             {currentStep > 1 ? (
-              <button className="button-secondary w-full sm:w-fit" onClick={goBack} type="button">
+              <LunarAction icon="back" className="lunar-light lunar-back" onClick={goBack} type="button">
                 Volver
-              </button>
+              </LunarAction>
             ) : null}
             {currentStep < 3 ? (
-              <button className="button-primary w-full sm:w-fit" onClick={goNext} type="button">
+              <LunarAction icon="spark" className="lunar-next" onClick={goNext} type="button">
                 Siguiente
-              </button>
+              </LunarAction>
             ) : (
-              <button
-                className="button-primary w-full sm:w-fit"
+              <LunarAction
+                icon="calendar" className="lunar-next"
                 disabled={isSubmitting || !canSubmit()}
                 type="submit"
               >
                 {isSubmitting ? "Enviando..." : "Reservar ahora"}
-              </button>
+              </LunarAction>
             )}
           </div>
         </form>
@@ -769,9 +744,9 @@ export default function Booking() {
         <p className="text-label uppercase text-tertiary">¿Tenés alguna duda?</p>
         <h2>Estamos para ayudarte</h2>
         <p>Podés comunicarte con el estudio antes de reservar o modificar un turno existente.</p>
-        <a href="https://www.instagram.com/moonstudio.ok/" rel="noreferrer" target="_blank">
+        <LunarAction icon="camera" href="https://www.instagram.com/moonstudio.ok/" rel="noreferrer" target="_blank">
           Contactar al estudio
-        </a>
+        </LunarAction>
       </aside>
 
       {bookingConfirmation ? (
@@ -786,7 +761,7 @@ export default function Booking() {
         >
           <div className="booking-confirmation-modal">
             <p className="text-label uppercase text-tertiary">Reserva confirmada</p>
-            <h2 id="booking-confirmation-title">Turno agendado con éxito</h2>
+            <h2 id="booking-confirmation-title">{demo ? "Reserva simulada" : "Turno agendado con éxito"}</h2>
             <div className="booking-confirmation-details">
               <div>
                 <span>Profesional</span>
@@ -806,21 +781,50 @@ export default function Booking() {
               </div>
             </div>
             <p className="booking-confirmation-note">
-              Tu turno ya quedó registrado. De requerir una atención especial o personalizada,
-              podrás compartir los detalles con la profesional cuando se comunique.
+              {demo ? "Esta prueba no genera un turno real." : "Tu turno ya quedó registrado. De requerir una atención especial o personalizada, podrás compartir los detalles con la profesional cuando se comunique."}
             </p>
-            <button
+            <LunarAction
               autoFocus
-              className="button-primary booking-confirmation-button"
+              icon="check" className="lunar-confirm"
               onClick={() => setBookingConfirmation(null)}
               type="button"
             >
               OK
-            </button>
+            </LunarAction>
           </div>
         </div>
       ) : null}
     </section>
+  );
+}
+
+function LunarPhase({ phase, backdrop = false, calendar = false }) {
+  const id = calendar ? "calendar-moon" : backdrop ? "moon-watermark" : `moon-step-${phase}`;
+  return (
+    <svg className={backdrop ? "moon-watermark" : "phase-art"} viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id={id} cx="72%" cy="28%" r="80%">
+          <stop stopColor="#fffbe7" />
+          <stop offset=".52" stopColor="#efd09a" />
+          <stop offset="1" stopColor="#a56b37" />
+        </radialGradient>
+        <clipPath id={`${id}-edge`}><circle cx="50" cy="50" r="34" /></clipPath>
+      </defs>
+      <g clipPath={`url(#${id}-edge)`}>
+        <circle cx="50" cy="50" r="34" fill={`url(#${id})`} />
+        <g fill="#89572e" opacity=".15">
+          <circle cx="62" cy="35" r="6" /><circle cx="45" cy="59" r="10" />
+          <circle cx="70" cy="58" r="4" /><circle cx="34" cy="28" r="5" />
+        </g>
+        <ellipse className="phase-shadow" cx="50" cy="50" rx="34" ry="36" fill="#493932"
+          style={{ transform: ["translateX(-15px)", "translateX(-34px) scaleY(3)", "translateX(-70px)"][phase - 1] }} />
+      </g>
+      <circle cx="50" cy="50" r="34" stroke="#c99c60" fill="none" />
+      <g className="phase-orbit">
+        <ellipse cx="50" cy="50" rx="47" ry="38" transform="rotate(-38 50 50)" stroke="#c39b65" fill="none" />
+        <path d="M81 9Q82 18 90 19Q82 20 81 29Q80 20 72 19Q80 18 81 9" fill="#e6b876" />
+      </g>
+    </svg>
   );
 }
 
@@ -830,11 +834,14 @@ function StepIndicator({ currentStep, number, title }) {
 
   return (
     <div
+      aria-current={isActive ? "step" : undefined}
       className={`booking-step ${isActive ? "booking-step-active" : ""} ${
         isDone ? "booking-step-done" : ""
       }`}
     >
-      <span>{number}</span>
+      <span className="phase-disc" aria-hidden="true">
+        <LunarPhase phase={number} />
+      </span>
       <strong>{title}</strong>
     </div>
   );
@@ -842,7 +849,7 @@ function StepIndicator({ currentStep, number, title }) {
 
 function FormGroup({ children, title }) {
   return (
-    <fieldset className="mb-10 space-y-6">
+    <fieldset key={title} className="moon-fields mb-10 space-y-6">
       <legend className="w-full border-b border-outline-variant/40 pb-3 font-display text-3xl text-secondary">
         {title}
       </legend>
@@ -956,9 +963,7 @@ function formatProfessionalList(professionalNames = []) {
   return `${professionalNames.slice(0, -1).join(", ")} y ${professionalNames.at(-1)}`;
 }
 
-function getSectionInitial(label) {
-  return String(label).trim().charAt(0).toUpperCase();
-}
+
 
 function getProfessionalInitials(name) {
   return String(name)
@@ -1046,9 +1051,15 @@ function toDateInputValue(date) {
   return `${year}-${month}-${day}`;
 }
 
-function getTimePlaceholder({ isLoadingHorarios, selectedDate, selectedProfesional }) {
-  if (!selectedProfesional) return "Selecciona servicio y profesional primero";
-  if (!selectedDate) return "Selecciona un dia primero";
-  if (isLoadingHorarios) return "Cargando horarios";
-  return "Selecciona una hora";
+
+
+
+
+function SectorIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+      strokeWidth="1.55" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 4A12 12 0 1 0 28 21A11 11 0 0 1 18 4Z" />
+    </svg>
+  );
 }

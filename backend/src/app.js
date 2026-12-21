@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import perfiles from "./routes/perfiles.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import bloqueosRoutes from "./routes/bloqueos.routes.js";
 import disponibilidadRoutes from "./routes/disponibilidad.routes.js";
@@ -31,6 +32,7 @@ app.use(
     },
   }),
 );
+app.use("/api/perfiles", perfiles);
 app.use(express.json({ limit: "20kb" }));
 app.use((_req, res, next) => {
   res.setHeader("Cache-Control", "no-store");

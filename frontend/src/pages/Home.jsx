@@ -1,3 +1,5 @@
+
+import LunarAction from "../components/LunarAction.jsx";
 import { useState } from "react";
 
 const heroVideo = "/videos/nuevaintro.mp4";
@@ -27,30 +29,18 @@ export default function Home() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.2),rgba(0,0,0,0.58))]" />
 
       <div className="hero-content relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center">
-        <p className="hero-eyebrow mb-5 text-label uppercase text-white/80">Beauty studio</p>
-        <h1 className="hero-title font-display text-[clamp(4.2rem,18vw,9.5rem)] leading-[0.9] tracking-normal text-[#f2e0c8] drop-shadow-[0_8px_28px_rgba(0,0,0,0.35)]">
-          MOON STUDIO
+        <h1 className="moon-wordmark" aria-label="Moon Studio">
+          <span className="moon-name" aria-hidden="true">
+            <span>M</span><span>O</span><span>O</span><span>N</span>
+          </span>
+          <span className="moon-studio" aria-hidden="true">Studio</span>
         </h1>
-        <p className="hero-description mt-7 max-w-3xl text-balance text-base font-medium uppercase leading-relaxed text-white/88 md:text-lg">
-          Viví la experiencia Moon y viajá hacia tu mejor versión.
-        </p>
-        <div className="hero-actions mt-10 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-          <a className="button-primary" href="#reservar">
-            Reservar turnos
-          </a>
-          <a className="button-secondary button-secondary-on-dark" href="#servicios">
-            Ver servicios
-          </a>
+        <p className="moon-tagline">Viví la experiencia Moon y viajá hacia tu mejor versión.</p>
+        <div className="lunar-hero">
+          <LunarAction href="#reservar">Reservar turno</LunarAction>
+          <LunarAction icon="spark" href="#servicios" className="lunar-light">Ver servicios</LunarAction>
         </div>
       </div>
-
-      <a
-        className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 whitespace-nowrap text-label uppercase text-white/82"
-        href="#servicios"
-      >
-        Desliza
-        <span className="scroll-arrow" aria-hidden="true" />
-      </a>
     </section>
   );
 }

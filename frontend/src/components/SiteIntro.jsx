@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import MoonMark from "./MoonMark.jsx";
 
 const INTRO_KEY = "moonstudio:intro-shown";
-const MIN_VISIBLE_MS = 520;
+const MIN_VISIBLE_MS = 780;
 const MAX_VISIBLE_MS = 1600;
 const CRITICAL_IMAGES = [
   "/images/logo/moon-studio-hero.jpg",
@@ -57,13 +58,26 @@ export default function SiteIntro() {
         ]).then(() => setIsFontReady(true))
       : Promise.resolve().then(() => setIsFontReady(true));
 
+    const video = document.querySelector("#inicio video");
+    let ready;
+    const videoReady = new Promise(resolve => {
+      ready = resolve;
+      if (!video || video.readyState >= 3 || video.error) resolve();
+      else {
+        video.addEventListener("canplay", ready, { once: true });
+        video.addEventListener("error", ready, { once: true });
+      }
+    });
     const maximumTimer = window.setTimeout(finish, MAX_VISIBLE_MS);
-    Promise.all([...CRITICAL_IMAGES.map(preloadImage), fontPromise]).then(() => {
+    Promise.allSettled([...CRITICAL_IMAGES.map(preloadImage), fontPromise, videoReady]).then(() => {
       window.clearTimeout(maximumTimer);
       finish();
     });
 
     return () => {
+      hasFinished = true;
+      video?.removeEventListener("canplay", ready);
+      video?.removeEventListener("error", ready);
       window.clearTimeout(maximumTimer);
       window.clearTimeout(leaveTimer);
       window.clearTimeout(removeTimer);
@@ -77,11 +91,11 @@ export default function SiteIntro() {
       aria-hidden="true"
       className={`site-intro${isFontReady ? " is-font-ready" : ""}${isLeaving ? " is-leaving" : ""}`}
     >
+      <MoonMark />
       <div className="site-intro-brand">
         <span>Moon</span>
         <strong>Studio</strong>
       </div>
-      <span className="site-intro-line" />
     </div>
   );
 }

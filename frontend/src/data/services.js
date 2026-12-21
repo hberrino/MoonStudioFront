@@ -2,7 +2,7 @@ export const services = [
   {
     id: "hair",
     category: "Cabello",
-    title: "Peluqueria",
+    title: "Peluquería",
     description:
       "Cortes, color y tratamientos pensados para cuidar el cabello y darle movimiento, brillo y personalidad.",
     image: "/images/servicios/servicio_peluqueria.jpg",
